@@ -1240,3 +1240,20 @@ func TestLoadConfig_IFACNoneIgnored(t *testing.T) {
 		t.Fatalf("IFAC None values must be ignored: %+v", iface)
 	}
 }
+
+func TestApplyInterfaceOptionSOCKS(t *testing.T) {
+	cfg := &common.InterfaceConfig{Type: "TCPClientInterface", Enabled: true}
+	applyInterfaceOption(cfg, "socks_proxy", "127.0.0.1:9050")
+	applyInterfaceOption(cfg, "socks_username", "identity-a")
+	applyInterfaceOption(cfg, "socks_password", "iso")
+	if cfg.SOCKSProxy != "127.0.0.1:9050" || cfg.SOCKSUsername != "identity-a" || cfg.SOCKSPassword != "iso" {
+		t.Fatalf("socks: %+v", cfg)
+	}
+	var b strings.Builder
+	writeInterface(&b, "Hub", cfg)
+	for _, want := range []string{"socks_proxy = 127.0.0.1:9050", "socks_username = identity-a", "socks_password = iso"} {
+		if !strings.Contains(b.String(), want) {
+			t.Fatalf("serialized config lacks %q:\n%s", want, b.String())
+		}
+	}
+}

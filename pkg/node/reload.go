@@ -51,6 +51,9 @@ func interfaceConfigsEqualForReload(a, b *common.InterfaceConfig) bool {
 		a.I2PTunneled == b.I2PTunneled &&
 		a.I2PConnectable == b.I2PConnectable &&
 		a.I2PSAMAddress == b.I2PSAMAddress &&
+		a.SOCKSProxy == b.SOCKSProxy &&
+		a.SOCKSUsername == b.SOCKSUsername &&
+		a.SOCKSPassword == b.SOCKSPassword &&
 		a.PreferIPv6 == b.PreferIPv6 &&
 		a.MaxReconnTries == b.MaxReconnTries &&
 		a.Bitrate == b.Bitrate &&

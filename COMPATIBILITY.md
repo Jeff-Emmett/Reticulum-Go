@@ -456,6 +456,7 @@ Parsed in [pkg/reticulumconfig/config.go](pkg/reticulumconfig/config.go). Unlist
 | peers | Yes | Yes | I2PInterface outbound peers |
 | connectable | Yes | Yes | I2PInterface SAM server tunnel |
 | sam_address | Yes | Yes | I2PInterface SAM host:port |
+| socks_proxy / socks_username / socks_password | No | Yes | TCPClientInterface through a SOCKS5 proxy; rejected on other types |
 | prefer_ipv6 | Yes | Yes | TCP, Auto |
 | max_reconnect_tries | Yes | Yes | TCP, UDP, backbone, QUIC/WebTransport/HTTPS/VSOCK client. `-1` or omitted = unlimited |
 | bitrate / mtu | Yes | Yes | All |

@@ -27,6 +27,11 @@ type InterfaceConfig struct {
 	I2PPeers       []string
 	I2PConnectable bool
 	I2PSAMAddress  string
+	// TCPClientInterface through a SOCKS5 proxy (e.g. Tor). The proxy
+	// resolves the target host; there is no direct-dial fallback.
+	SOCKSProxy     string
+	SOCKSUsername  string
+	SOCKSPassword  string
 	PreferIPv6     bool
 	MaxReconnTries int
 	// MaxReconnTriesSet distinguishes an explicit max_reconnect_tries = 0

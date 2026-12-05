@@ -244,6 +244,8 @@ Each block defines one interface. Common keys:
 | peers | I2P | Outbound tunnel peers |
 | connectable | I2P | SAM server tunnel mode |
 | i2p_tunneled | TCP client, backbone client | Tunnel over I2P |
+| socks_proxy | TCP client | SOCKS5 proxy host:port (e.g. Tor 127.0.0.1:9050); the proxy resolves target_host, no direct fallback |
+| socks_username / socks_password | TCP client | RFC 1929 credentials, both or neither (Tor uses them for stream isolation) |
 | command | Pipe | External program for stdin/stdout HDLC bridge |
 | respawn_delay / respawn_interval | Pipe | Seconds before respawning subprocess (default 5) |
 | shared_instance_type | Local | tcp or unix for explicit local interface blocks |

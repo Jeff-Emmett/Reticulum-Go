@@ -4,6 +4,7 @@
 
 ### Added
 
+- `TCPClientInterface` can dial through a SOCKS5 proxy such as a local Tor client: `socks_proxy = host:port`, optional `socks_username` / `socks_password` (RFC 1929, used by Tor for stream isolation). The proxy resolves the target, `.onion` included; a down or refusing proxy fails the attempt and never falls back to a direct dial, and with credentials set a proxy that picks no-auth is refused. The keys are an error on any other interface type. `scripts/socks-leak-capture.sh` shows, in an unprivileged network namespace with a positive control, that no DNS query or SYN to the target leaves the host.
 - `reticulum-go completion bash|zsh|fish` prints shell completions generated from the live flag sets. Linux packages install the bash, zsh, and fish scripts.
 - `rgosh -p -json`, `rgocp -p -json`, and `rgox -p -json` print full identity and destination hashes as JSON without angle brackets. `rgoid -p -json` prints the identity and public key, and private key material stays gated behind `-P`.
 - The rgosh remote-exit timeout now reports whether the link is still active and whether stdout EOF, stderr EOF, and the exit message arrived.

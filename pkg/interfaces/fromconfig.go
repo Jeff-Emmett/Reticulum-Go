@@ -49,6 +49,11 @@ func NewFromConfigWithContext(name string, cfg *common.InterfaceConfig, ctx *Fro
 	if cfg == nil {
 		return nil, errors.New("nil interface config")
 	}
+	// Only TCPClientInterface dials through a proxy. Any other type would
+	// accept the keys and connect directly, so refuse rather than mislead.
+	if (cfg.SOCKSProxy != "" || cfg.SOCKSUsername != "" || cfg.SOCKSPassword != "") && cfg.Type != "TCPClientInterface" {
+		return nil, fmt.Errorf("interface %q: socks_proxy is supported only on TCPClientInterface, not %s", name, cfg.Type)
+	}
 	var (
 		iface Interface
 		err   error
@@ -92,7 +97,7 @@ func NewFromConfigWithContext(name string, cfg *common.InterfaceConfig, ctx *Fro
 			}
 		}
 	case "TCPClientInterface":
-		iface, err = NewTCPClientInterfaceWithRetries(
+		iface, err = NewTCPClientInterfaceViaSOCKS(
 			name,
 			cfg.TargetHost,
 			cfg.TargetPort,
@@ -100,6 +105,7 @@ func NewFromConfigWithContext(name string, cfg *common.InterfaceConfig, ctx *Fro
 			cfg.I2PTunneled,
 			cfg.Enabled,
 			MaxReconnectTriesFromConfig(cfg),
+			SOCKSConfig{Proxy: cfg.SOCKSProxy, Username: cfg.SOCKSUsername, Password: cfg.SOCKSPassword},
 		)
 		if err == nil {
 			if tc, ok := iface.(*TCPClientInterface); ok && ctx != nil && ctx.SynthesizeTunnel != nil {

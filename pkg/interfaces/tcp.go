@@ -36,6 +36,8 @@ type TCPClientInterface struct {
 	txFrame           []byte
 	readBuf           []byte
 
+	socks SOCKSConfig
+
 	AutoconnectHash   []byte
 	AutoconnectSource []byte
 }
@@ -45,7 +47,18 @@ func NewTCPClientInterface(name string, targetHost string, targetPort int, kissF
 }
 
 func NewTCPClientInterfaceWithRetries(name string, targetHost string, targetPort int, kissFraming bool, i2pTunneled bool, enabled bool, maxReconnectTries int) (*TCPClientInterface, error) {
+	return NewTCPClientInterfaceViaSOCKS(name, targetHost, targetPort, kissFraming, i2pTunneled, enabled, maxReconnectTries, SOCKSConfig{})
+}
+
+// NewTCPClientInterfaceViaSOCKS is NewTCPClientInterfaceWithRetries with every
+// dial made through a SOCKS5 proxy when socks.Proxy is set. A malformed proxy
+// configuration is an error here rather than a quiet direct connection later.
+func NewTCPClientInterfaceViaSOCKS(name string, targetHost string, targetPort int, kissFraming bool, i2pTunneled bool, enabled bool, maxReconnectTries int, socks SOCKSConfig) (*TCPClientInterface, error) {
+	if err := socks.Validate(); err != nil {
+		return nil, err
+	}
 	tc := &TCPClientInterface{
+		socks:             socks,
 		BaseInterface:     NewBaseInterface(name, common.IFTypeTCP, enabled),
 		targetAddr:        targetHost,
 		targetPort:        targetPort,
@@ -124,7 +137,13 @@ func (tc *TCPClientInterface) onConnected(conn net.Conn) {
 
 func (tc *TCPClientInterface) initReconnectDriver() {
 	label := net.JoinHostPort(tc.targetAddr, fmt.Sprintf("%d", tc.targetPort))
-	tc.reconnect = newReconnectDriver(label, tc.maxReconnectTries, tc.done, tcpDialTarget(tc.targetAddr, tc.targetPort), tc.onConnected)
+	var dial func() (net.Conn, error)
+	if tc.socks.Enabled() {
+		dial = socksDialTarget(tc.socks, tc.targetAddr, tc.targetPort)
+	} else {
+		dial = tcpDialTarget(tc.targetAddr, tc.targetPort)
+	}
+	tc.reconnect = newReconnectDriver(label, tc.maxReconnectTries, tc.done, dial, tc.onConnected)
 	tc.reconnect.setOnExhausted(func() {
 		_ = tc.Stop()
 	})

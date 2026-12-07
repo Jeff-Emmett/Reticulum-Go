@@ -218,6 +218,7 @@ TCP uses HDLC framing with a maximum frame size cap (maxHDLC in tcp.go). Client 
 - Reconnect via reconnect.go
 - Tunnel re-synthesis on reconnect (SetTunnelSynth / onConnected)
 - Optional I2P tunneling (i2p_tunneled)
+- Optional SOCKS5 proxy (socks_proxy, socks_username, socks_password), e.g. a local Tor client. The proxy resolves the target host (including .onion names); nothing is resolved locally, and a down or refusing proxy fails the attempt with no direct fallback. With credentials set only RFC 1929 auth is offered, so Tor stream isolation cannot silently degrade. The keys are rejected on every other interface type. `scripts/socks-leak-capture.sh` captures that no DNS query or SYN to the target leaves the host.
 
 Server interfaces accept inbound connections and apply IFAC on each session.
 

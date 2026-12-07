@@ -752,6 +752,12 @@ func applyInterfaceOption(iface *common.InterfaceConfig, key, value string) {
 		setBool(&iface.I2PConnectable, value)
 	case "sam_address":
 		iface.I2PSAMAddress = value
+	case "socks_proxy":
+		iface.SOCKSProxy = strings.TrimSpace(value)
+	case "socks_username":
+		iface.SOCKSUsername = strings.TrimSpace(value)
+	case "socks_password":
+		iface.SOCKSPassword = value
 	case "prefer_ipv6":
 		setBool(&iface.PreferIPv6, value)
 	case "max_reconnect_tries":
@@ -1310,6 +1316,15 @@ func writeInterface(b *strings.Builder, name string, iface *common.InterfaceConf
 	}
 	if iface.I2PSAMAddress != "" {
 		fmt.Fprintf(b, "    sam_address = %s\n", iface.I2PSAMAddress)
+	}
+	if iface.SOCKSProxy != "" {
+		fmt.Fprintf(b, "    socks_proxy = %s\n", iface.SOCKSProxy)
+	}
+	if iface.SOCKSUsername != "" {
+		fmt.Fprintf(b, "    socks_username = %s\n", iface.SOCKSUsername)
+	}
+	if iface.SOCKSPassword != "" {
+		fmt.Fprintf(b, "    socks_password = %s\n", iface.SOCKSPassword)
 	}
 	if len(iface.I2PPeers) > 0 {
 		fmt.Fprintf(b, "    peers = %s\n", strings.Join(iface.I2PPeers, ", "))
